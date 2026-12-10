@@ -1,0 +1,14 @@
+services:
+  octoeverywhere:
+    image: ${OCTOEVERYWHERE_IMAGE:-octoeverywhere/octoprint-plugin:latest}
+    container_name: octoeverywhere
+    restart: unless-stopped
+    volumes:
+      - octoeverywhere-data:/data
+    environment:
+      - TZ=${TZ:-Europe/Amsterdam}
+      - OCTOEVERYWHERE_TOKEN=${OCTOEVERYWHERE_TOKEN:-}
+      - OCTOEVERYWHERE_PRINTER_URL=${OCTOEVERYWHERE_PRINTER_URL:-}
+
+volumes:
+  octoeverywhere-data:

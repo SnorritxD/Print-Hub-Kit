@@ -1,0 +1,19 @@
+services:
+  mobileraker:
+    image: ${MOBILERAKER_IMAGE:-ghcr.io/clon1998/mobileraker_companion:latest}
+    container_name: mobileraker
+    restart: unless-stopped
+    volumes:
+      - mobileraker-config:/home/mobileraker/mobileraker_companion/config
+      - mobileraker-logs:/home/mobileraker/mobileraker_companion/logs
+    environment:
+      - TZ=${TZ:-Europe/Amsterdam}
+      - MOONRAKER_URL=${MOBILERAKER_MOONRAKER_URL:-}
+      - MOONRAKER_API_KEY=${MOBILERAKER_MOONRAKER_API_KEY:-}
+      - TELEGRAM_BOT_TOKEN=${MOBILERAKER_TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_IDS=${MOBILERAKER_TELEGRAM_CHAT_IDS:-}
+      - DISCORD_WEBHOOK_URL=${MOBILERAKER_DISCORD_WEBHOOK_URL:-}
+
+volumes:
+  mobileraker-config:
+  mobileraker-logs:

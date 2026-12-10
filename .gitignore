@@ -1,0 +1,7 @@
+.env
+compose/.env
+**/data/
+**/config/
+**/logs/
+__pycache__/
+*.pyc

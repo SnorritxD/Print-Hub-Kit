@@ -1,0 +1,15 @@
+services:
+  spoolman:
+    image: ghcr.io/donkie/spoolman:latest
+    container_name: spoolman
+    restart: unless-stopped
+    ports:
+      - "${SPOOLMAN_PORT:-7912}:8000"
+    volumes:
+      - spoolman-data:/home/app/.local/share/spoolman
+    environment:
+      - TZ=${TZ:-Europe/Amsterdam}
+      - SPOOLMAN_CORS_ORIGIN=${SPOOLMAN_CORS_ORIGIN:-}
+
+volumes:
+  spoolman-data:
