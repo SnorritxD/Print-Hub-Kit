@@ -6,6 +6,34 @@ ENV_FILE="${REPO_ROOT}/.env"
 EXAMPLE_ENV="${REPO_ROOT}/.env.example"
 RUNTIME_DIR="${RUNTIME_DIR:-${HOME}/print-hub-kit-runtime}"
 
+load_env_file() {
+  env_path=$1
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    case "$line" in
+      ''|\#*) continue ;;
+    esac
+    case "$line" in
+      *=*)
+        key=${line%%=*}
+        val=${line#*=}
+        case "$val" in
+          \"*\")
+            val=${val#\"}
+            val=${val%\"}
+            ;;
+          \'*\')
+            val=${val#\'}
+            val=${val%\'}
+            ;;
+        esac
+        printf -v "$key" '%s' "$val"
+        export "$key"
+        ;;
+    esac
+  done < "$env_path"
+}
+
 log_step() {
   echo ""
   echo "=========================================="
@@ -103,7 +131,7 @@ chmod 600 "${ENV_FILE}"
 
 set -a
 # shellcheck disable=SC1090
-source "${ENV_FILE}"
+load_env_file "${ENV_FILE}"
 set +a
 
 log_step "Step 2/5: Configuring and installing Spoolman"
