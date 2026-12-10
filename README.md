@@ -23,7 +23,7 @@ This project sets up a dedicated central hub on a Raspberry Pi (64-bit) or mini 
 | 📱 **Mobileraker Companion** | Interactive setup for Moonraker URL, API key, and Telegram/Discord notifications. |
 | 🔒 **Secrets Kept Local** | Writes your values to `.env` (gitignored) and stages runtime files in `~/print-hub-kit-runtime`. |
 
-> **Important:** Always enter **your own printer IP(s)** for `SPOOLMAN_CORS_ORIGIN` during installation (for Fluidd / Mainsail / OrcaSlicer) and **your own Raspberry Pi or mini PC IP address** (`<YOUR_HUB_IP>:7912`) in `moonraker.conf` on your printer. Do not commit real tokens, webhooks, or API keys to Git.
+> **Important:** Always enter **your own printer IP(s)** for `SPOOLMAN_CORS_ORIGIN` during installation (for Fluidd / Mainsail / OrcaSlicer) and **your own Raspberry Pi or mini PC IP address** (`<YOUR_HUB_IP>`) in `moonraker.conf` on your printer — never copy someone else's IP address, and do not commit real tokens, webhooks, or API keys to Git.
 
 ## 🚀 How to Install on a Raspberry Pi or Mini PC
 
@@ -60,11 +60,14 @@ To update configuration values later, run `./scripts/install.sh` again inside `P
 
 ## ⚙️ 3D Printer Configuration (`moonraker.conf`)
 
-On **your own 3D printer**, open `moonraker.conf` and add or update the `[spoolman]` section. Replace `<YOUR_HUB_IP>` with **your own Raspberry Pi or mini PC IP address**:
+On **your own 3D printer**, open `moonraker.conf` and add or update the `[spoolman]` section. Replace `<YOUR_HUB_IP>` with **your own Raspberry Pi or mini PC IP address** (do not use another host's IP):
 
     [spoolman]
     server: http://<YOUR_HUB_IP>:7912
+    #   URL to the Spoolman instance. This parameter must be provided.
     sync_rate: 5
+    #   The interval, in seconds, between sync requests with the
+    #   Spoolman server.  The default is 5.
 
 Restart Moonraker on your printer after saving `moonraker.conf`.
 
