@@ -82,4 +82,4 @@ This repository orchestrates existing open-source and third-party projects; full
 
 ## 📄 License
 
-This project is provided as-is under the [MIT License](LICENSE). Always verify your network settings, credentials, and backups before deploying changes.
+The original parts of **Print-Hub-Kit** (such as scripts, templates, and documentation in this repository) are provided as-is under the [MIT License](LICENSE). This license applies strictly to the original contents of this repository and **not** to the separate upstream projects or third-party Docker images it references and orchestrates, which remain governed by their own respective licenses and terms. Always verify your network settings, credentials, and backups before deploying changes.
