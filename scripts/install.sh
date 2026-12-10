@@ -28,7 +28,7 @@ load_env_file() {
             ;;
         esac
         printf -v "$key" '%s' "$val"
-        export "${key}"
+        export "${!key}"
         ;;
     esac
   done < "$env_path"
