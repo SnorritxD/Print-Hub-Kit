@@ -1,29 +1,44 @@
 # Print Hub Kit
 
-Installs **Docker** and then interactively configures and deploys **Spoolman**, **Diun** (with Discord notifications), **OctoEverywhere**, and **Mobileraker Companion** on a Raspberry Pi (64-bit) or mini PC.
+Installs **Docker** and interactively configures and deploys **Spoolman**, **Diun** (with Discord notifications), **OctoEverywhere**, and **Mobileraker Companion** on a **Raspberry Pi (64-bit)** or **mini PC**, offloading background services from your 3D printer.
 
-## Installation on Raspberry Pi or Mini PC
+## How to Install on a Raspberry Pi or Mini PC
 
-1. Clone the repository and run the installer script:
+1. Open a terminal on your Raspberry Pi or mini PC (connected via SSH or locally) and make sure `git` is installed:
 
-    git clone <YOUR_GITHUB_REPO_URL> print-hub-kit
-    cd print-hub-kit
+    sudo apt-get update && sudo apt-get install -y git
+
+2. Clone this repository and enter the project folder:
+
+    git clone https://github.com/SnorritxD/Print-Hub-Kit.git
+    cd Print-Hub-Kit
+
+3. Make the installer script executable and run it:
+
     chmod +x scripts/install.sh
     ./scripts/install.sh
 
-2. Follow the interactive prompts in order:
-   - **Docker**: Installed automatically if not already present.
-   - **Spoolman**: Enter your own timezone (e.g., `Europe/Amsterdam`) and the IP address (and port if applicable) of your printer or printers for `SPOOLMAN_CORS_ORIGIN`.
-   - **Diun**: Enter your own Discord webhook URL for container update notifications.
-   - **OctoEverywhere**: Enter your own OctoEverywhere configuration values.
-   - **Mobileraker**: Enter your own Mobileraker Companion configuration values.
+4. Follow the interactive prompts in order:
+   - **Step 1 — Docker**: Automatically checks for Docker and Docker Compose v2 and installs them if missing. (On a fresh Raspberry Pi or Linux host, re-login if `docker` commands require `sudo` afterward.)
+   - **Step 2 — Spoolman**: Enter your local **timezone** (for example `Europe/Amsterdam`), the host port (default `7912`), and **your own printer IP address(es)** (with port if needed, comma-separated for multiple printers) so `SPOOLMAN_CORS_ORIGIN` allows browser access from Fluidd, Mainsail, or OrcaSlicer.
+   - **Step 3 — Diun**: Enter **your own Discord webhook URL** to receive notifications when watched container images have updates.
+   - **Step 4 — OctoEverywhere**: Enter **your own OctoEverywhere values** (token/key and printer/host URL) and choose whether to start the container.
+   - **Step 5 — Mobileraker Companion**: Enter **your own Mobileraker values** (Moonraker URL, optional API key, and optional Telegram or Discord notification settings) and choose whether to start the container.
+
+5. Your local `.env` file (ignored by Git) stores your settings, and runtime compose files are placed in `~/print-hub-kit-runtime`. To update or re-run configuration later, run `./scripts/install.sh` again inside `Print-Hub-Kit`.
 
 ## 3D Printer Configuration (`moonraker.conf`)
 
-On **your own 3D printer**, add the `[spoolman]` section to `moonraker.conf` and replace `<YOUR_HUB_IP>` with **your own Raspberry Pi or mini PC IP address** (where Spoolman runs on port `7912`):
+On **your own 3D printer**, open `moonraker.conf` and add or update the `[spoolman]` section. Replace `<YOUR_HUB_IP>` with **your own Raspberry Pi or mini PC IP address** (where Spoolman runs on port `7912`):
 
     [spoolman]
     server: http://<YOUR_HUB_IP>:7912
     sync_rate: 5
 
-> **Important:** Use **your own printer IP(s)** for `SPOOLMAN_CORS_ORIGIN` during installation (for Fluidd / Mainsail / OrcaSlicer) and **your own hub IP** (`<YOUR_HUB_IP>:7912`) in `moonraker.conf` on the printer.
+Restart Moonraker on your printer after saving `moonraker.conf`.
+
+> **Important:** Always enter **your own printer IP(s)** for `SPOOLMAN_CORS_ORIGIN` during installation (for Fluidd / Mainsail / OrcaSlicer) and **your own hub IP** (`<YOUR_HUB_IP>:7912`) in `moonraker.conf` on the printer.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
