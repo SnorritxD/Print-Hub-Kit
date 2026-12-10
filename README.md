@@ -77,7 +77,7 @@ This repository orchestrates existing open-source and third-party projects; full
 
 * **Spoolman**: https://github.com/Donkie/Spoolman
 * **Diun**: https://github.com/crazy-max/diun
-* **OctoEverywhere**: https://github.com/octoeverywhere
+* **OctoEverywhere**: https://github.com/QuinnDamerell/OctoPrint-OctoEverywhere
 * **Mobileraker Companion**: https://github.com/Clon1998/mobileraker_companion
 
 ## 📄 License
