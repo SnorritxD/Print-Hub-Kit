@@ -39,6 +39,15 @@ Restart Moonraker on your printer after saving `moonraker.conf`.
 
 > **Important:** Always enter **your own printer IP(s)** for `SPOOLMAN_CORS_ORIGIN` during installation (for Fluidd / Mainsail / OrcaSlicer) and **your own hub IP** (`<YOUR_HUB_IP>:7912`) in `moonraker.conf` on the printer.
 
+## Upstream Projects & Credits
+
+This repository orchestrates existing open-source and third-party projects; all credit for those applications belongs to their respective authors and maintainers:
+
+- **Spoolman**: https://github.com/Donkie/Spoolman
+- **Diun**: https://github.com/crazy-max/diun
+- **OctoEverywhere**: https://github.com/octoeverywhere
+- **Mobileraker Companion**: https://github.com/Clon1998/mobileraker_companion
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
