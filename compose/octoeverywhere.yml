@@ -1,7 +1,7 @@
 services:
   octoeverywhere:
     image: ${OCTOEVERYWHERE_IMAGE:-octoeverywhere/octoeverywhere:latest}
-    container_name: octoeverywhere
+    container_name: ${OCTOEVERYWHERE_CONTAINER_NAME:-octoeverywhere${PRINTER_SLUG:+-$PRINTER_SLUG}}
     restart: unless-stopped
     volumes:
       - octoeverywhere-data:/data
@@ -15,3 +15,4 @@ services:
 
 volumes:
   octoeverywhere-data:
+    name: ${OCTOEVERYWHERE_VOLUME_NAME:-octoeverywhere-data${PRINTER_SLUG:+-$PRINTER_SLUG}}
