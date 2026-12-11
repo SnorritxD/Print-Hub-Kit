@@ -37,7 +37,7 @@ load_env_file() {
             ;;
         esac
         printf -v "$key" '%s' "$val"
-        export "${!key}"
+        export "$key"
         ;;
     esac
   done < "$env_path"
@@ -146,7 +146,23 @@ for line in lines:
     else:
         out.append(line)
 if not replaced:
-    out.append(f"{key}={val}")
+    inserted = False
+    if key.startswith("OCTOEVERYWHERE_"):
+        last_oe_idx = -1
+        section4_idx = -1
+        for idx, line in enumerate(out):
+            if line.startswith("# 4. OctoEverywhere"):
+                section4_idx = idx
+            if line.startswith("OCTOEVERYWHERE_"):
+                last_oe_idx = idx
+        if last_oe_idx != -1:
+            out.insert(last_oe_idx + 1, f"{key}={val}")
+            inserted = True
+        elif section4_idx != -1:
+            out.insert(section4_idx + 1, f"{key}={val}")
+            inserted = True
+    if not inserted:
+        out.append(f"{key}={val}")
 p.write_text("\n".join(out) + ("\n" if out else ""), encoding="utf-8")
 PY
 }
@@ -233,13 +249,22 @@ else
 fi
 
 log_step "Step 4/5: Configuring OctoEverywhere"
-OE_IMAGE_INPUT="$(prompt_default "OctoEverywhere Docker image" "${OCTOEVERYWHERE_IMAGE:-octoeverywhere/octoprint-plugin:latest}")"
+OE_IMAGE_INPUT="$(prompt_default "OctoEverywhere Docker image" "${OCTOEVERYWHERE_IMAGE:-octoeverywhere/octoeverywhere:latest}")"
 OE_TOKEN_INPUT="$(prompt_default "Enter your OctoEverywhere token/key" "${OCTOEVERYWHERE_TOKEN:-}")"
 OE_URL_INPUT="$(prompt_default "Enter your printer/host URL for OctoEverywhere (e.g., http://192.168.20.47)" "${OCTOEVERYWHERE_PRINTER_URL:-}")"
+OE_MOONRAKER_PORT_INPUT="$(prompt_default "Enter Moonraker port for OctoEverywhere" "${OCTOEVERYWHERE_MOONRAKER_PORT:-7125}")"
+OE_WEBSERVER_PORT_INPUT="$(prompt_default "Enter Fluidd/Mainsail webserver port for OctoEverywhere" "${OCTOEVERYWHERE_WEBSERVER_PORT:-4408}")"
+
+OE_IP_INPUT="$(printf '%s' "${OE_URL_INPUT}" | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s#:[0-9]+$##')"
+OE_MOONRAKER_PORT_VAL="${OE_MOONRAKER_PORT_INPUT:-7125}"
+OE_WEBSERVER_PORT_VAL="${OE_WEBSERVER_PORT_INPUT:-4408}"
 
 upsert_env "OCTOEVERYWHERE_IMAGE" "${OE_IMAGE_INPUT}" "${ENV_FILE}"
 upsert_env "OCTOEVERYWHERE_TOKEN" "${OE_TOKEN_INPUT}" "${ENV_FILE}"
 upsert_env "OCTOEVERYWHERE_PRINTER_URL" "${OE_URL_INPUT}" "${ENV_FILE}"
+upsert_env "OCTOEVERYWHERE_PRINTER_IP" "${OE_IP_INPUT}" "${ENV_FILE}"
+upsert_env "OCTOEVERYWHERE_MOONRAKER_PORT" "${OE_MOONRAKER_PORT_VAL}" "${ENV_FILE}"
+upsert_env "OCTOEVERYWHERE_WEBSERVER_PORT" "${OE_WEBSERVER_PORT_VAL}" "${ENV_FILE}"
 
 cp "${REPO_ROOT}/compose/octoeverywhere.yml" "${RUNTIME_DIR}/octoeverywhere.yml"
 cp "${ENV_FILE}" "${RUNTIME_DIR}/.env"
@@ -288,3 +313,15 @@ fi
 
 echo ""
 echo "Installation and setup complete. Runtime files are in: ${RUNTIME_DIR}"
+
+# Show clean OctoEverywhere pairing link after container startup
+for i in $(seq 1 15); do
+  link="$(docker logs octoeverywhere 2>&1 | grep -oE 'https://octoeverywhere\.com/[^[:space:]]+' | head -n 1 | tr -d '>')"
+  if [ -n "$link" ]; then
+    echo ""
+    echo "Pair OctoEverywhere in your browser: $link"
+    echo ""
+    break
+  fi
+  sleep 1
+done

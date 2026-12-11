@@ -1,14 +1,17 @@
 services:
   octoeverywhere:
-    image: ${OCTOEVERYWHERE_IMAGE:-octoeverywhere/octoprint-plugin:latest}
+    image: ${OCTOEVERYWHERE_IMAGE:-octoeverywhere/octoeverywhere:latest}
     container_name: octoeverywhere
     restart: unless-stopped
     volumes:
       - octoeverywhere-data:/data
     environment:
       - TZ=${TZ:-Europe/Amsterdam}
-      - OCTOEVERYWHERE_TOKEN=${OCTOEVERYWHERE_TOKEN:-}
-      - OCTOEVERYWHERE_PRINTER_URL=${OCTOEVERYWHERE_PRINTER_URL:-}
+      - COMPANION_MODE=${OCTOEVERYWHERE_COMPANION_MODE:-klipper}
+      - PRINTER_IP=${OCTOEVERYWHERE_PRINTER_IP:-}
+      - MOONRAKER_PORT=${OCTOEVERYWHERE_MOONRAKER_PORT:-7125}
+      - WEBSERVER_PORT=${OCTOEVERYWHERE_WEBSERVER_PORT:-4408}
+      - MOONRAKER_API_KEY=${OCTOEVERYWHERE_MOONRAKER_API_KEY:-}
 
 volumes:
   octoeverywhere-data:
