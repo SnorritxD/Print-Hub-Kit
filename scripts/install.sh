@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -d "${SCRIPT_DIR}/compose" ]; then
+  REPO_ROOT="${SCRIPT_DIR}"
+elif [ -d "${SCRIPT_DIR}/../compose" ]; then
+  REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+else
+  echo "Error: kon de map 'compose' niet vinden vanuit ${SCRIPT_DIR}." >&2
+  exit 1
+fi
+
 ENV_FILE="${REPO_ROOT}/.env"
 EXAMPLE_ENV="${REPO_ROOT}/.env.example"
 RUNTIME_DIR="${RUNTIME_DIR:-${HOME}/print-hub-kit-runtime}"
@@ -77,21 +86,44 @@ install_docker_if_needed() {
   fi
 }
 
+init_env_file() {
+  local env_file="$1"
+  local example_env="$2"
+  if [ ! -f "${env_file}" ]; then
+    if [ ! -f "${example_env}" ]; then
+      echo "Error: ${example_env} ontbreekt; kan .env niet aanmaken." >&2
+      exit 1
+    fi
+    cp "${example_env}" "${env_file}"
+  fi
+}
+
+compose_project_name() {
+  local compose_file="$1"
+  local base
+  base="$(basename "${compose_file}")"
+  printf '%s' "${base%.*}"
+}
+
 run_compose() {
   local compose_file="$1"
+  local project_name
+  project_name="$(compose_project_name "${compose_file}")"
   if docker compose version >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-    docker compose --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" up -d
+    docker compose -p "${project_name}" --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" up -d
   else
-    sudo docker compose --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" up -d
+    sudo docker compose -p "${project_name}" --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" up -d
   fi
 }
 
 validate_compose() {
   local compose_file="$1"
+  local project_name
+  project_name="$(compose_project_name "${compose_file}")"
   if docker compose version >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-    docker compose --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" config --quiet
+    docker compose -p "${project_name}" --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" config --quiet
   else
-    sudo docker compose --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" config --quiet
+    sudo docker compose -p "${project_name}" --env-file "${RUNTIME_DIR}/.env" -f "${compose_file}" config --quiet
   fi
 }
 
@@ -99,13 +131,24 @@ upsert_env() {
   local key="$1"
   local val="$2"
   local file="$3"
-  local escaped
-  escaped="$(printf '%s' "${val}" | sed 's/[&/\]/\\&/g')"
-  if grep -q "^${key}=" "${file}"; then
-    sed -i "s/^${key}=.*/${key}=${escaped}/" "${file}"
-  else
-    printf '%s=%s\n' "${key}" "${val}" >> "${file}"
-  fi
+  python3 - "$key" "$val" "$file" << 'PY'
+import pathlib, sys
+
+key, val, file_path = sys.argv[1], sys.argv[2], sys.argv[3]
+p = pathlib.Path(file_path)
+lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+out = []
+replaced = False
+for line in lines:
+    if line.startswith(f"{key}="):
+        out.append(f"{key}={val}")
+        replaced = True
+    else:
+        out.append(line)
+if not replaced:
+    out.append(f"{key}={val}")
+p.write_text("\n".join(out) + ("\n" if out else ""), encoding="utf-8")
+PY
 }
 
 prompt_default() {
@@ -124,9 +167,7 @@ prompt_default() {
 install_docker_if_needed
 
 mkdir -p "${RUNTIME_DIR}"
-if [ ! -f "${ENV_FILE}" ]; then
-  cp "${EXAMPLE_ENV}" "${ENV_FILE}"
-fi
+init_env_file "${ENV_FILE}" "${EXAMPLE_ENV}"
 chmod 600 "${ENV_FILE}"
 
 set -a
