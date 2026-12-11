@@ -71,6 +71,16 @@ On **your own 3D printer**, open `moonraker.conf` and add or update the `[spoolm
 
 Restart Moonraker on your printer after saving `moonraker.conf`.
 
+## ➕ Adding Additional Printers Later
+
+You can add another 3D printer later without interrupting existing stacks:
+
+1. Create per-printer service directories and `docker-compose.yml` files (for example under `~/3d-services/<printer-name>/mobileraker` and `~/3d-services/<printer-name>/octoeverywhere`, or re-run `./scripts/install.sh` and stage per printer).
+2. Set a unique top-level project name (`name:`) in each `docker-compose.yml` (for example `name: mobileraker-<printer-name>` and `name: octoeverywhere-<printer-name>`) so Compose stacks stay isolated and do not trigger container name conflicts or orphan container warnings during updates.
+3. Add the new printer's IP/origin to `SPOOLMAN_CORS_ORIGIN` if needed, configure `[spoolman]` in `moonraker.conf` on the new printer, and start its stack:
+
+       cd ~/3d-services/<printer-name>/<service> && docker compose pull && docker compose up -d
+
 ## 🙏 Upstream Projects & Credits
 
 This repository orchestrates existing open-source and third-party projects; full credit belongs to their respective authors and maintainers:
