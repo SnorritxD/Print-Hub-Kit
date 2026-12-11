@@ -37,7 +37,7 @@ load_env_file() {
             ;;
         esac
         printf -v "$key" '%s' "$val"
-        export "$key"
+        export "${key?}"
         ;;
     esac
   done < "$env_path"
@@ -315,7 +315,7 @@ echo ""
 echo "Installation and setup complete. Runtime files are in: ${RUNTIME_DIR}"
 
 # Show clean OctoEverywhere pairing link after container startup
-for i in $(seq 1 15); do
+for _ in $(seq 1 15); do
   link="$(docker logs octoeverywhere 2>&1 | grep -oE 'https://octoeverywhere\.com/[^[:space:]]+' | head -n 1 | tr -d '>')"
   if [ -n "$link" ]; then
     echo ""
