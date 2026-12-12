@@ -1,7 +1,7 @@
 services:
   mobileraker:
     image: ${MOBILERAKER_IMAGE:-ghcr.io/clon1998/mobileraker_companion:latest}
-    container_name: mobileraker
+    container_name: ${MOBILERAKER_CONTAINER_NAME:-mobileraker${PRINTER_SLUG:+-$PRINTER_SLUG}}
     restart: unless-stopped
     volumes:
       - mobileraker-config:/home/mobileraker/mobileraker_companion/config
@@ -16,4 +16,6 @@ services:
 
 volumes:
   mobileraker-config:
+    name: ${MOBILERAKER_CONFIG_VOLUME_NAME:-mobileraker-config${PRINTER_SLUG:+-$PRINTER_SLUG}}
   mobileraker-logs:
+    name: ${MOBILERAKER_LOGS_VOLUME_NAME:-mobileraker-logs${PRINTER_SLUG:+-$PRINTER_SLUG}}
