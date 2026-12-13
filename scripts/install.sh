@@ -69,7 +69,7 @@ install_docker_if_needed() {
   fi
 
   echo "Installing Docker via the official get.docker.com script..."
-  curl -fsSL https://get.docker.com | sh
+  curl -fsSL https://get.docker.com | sudo sh
 
   if command -v systemctl >/dev/null 2>&1; then
     sudo systemctl enable --now docker || true
