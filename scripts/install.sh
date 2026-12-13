@@ -402,10 +402,12 @@ upsert_env "OCTOEVERYWHERE_WEBSERVER_PORT" "${OE_WEBSERVER_PORT_VAL}" "${PRINTER
 cp "${REPO_ROOT}/compose/octoeverywhere.yml" "${PRINTER_DIR}/octoeverywhere.yml"
 
 validate_compose_with_env "${PRINTER_DIR}/octoeverywhere.yml" "${PRINTER_ENV_FILE}" "octoeverywhere-${PRINTER_SLUG_VAL}"
+START_OE="false"
 if [ -n "${OE_TOKEN_INPUT}" ] || [ -n "${OE_URL_INPUT}" ]; then
-  read -r -p "Start OctoEverywhere container (${OE_CONTAINER_NAME_VAL}) now? [y/N]: " START_OE
-  if [[ "${START_OE:-n}" =~ ^[yYjJ]$ ]]; then
+  read -r -p "Start OctoEverywhere container (${OE_CONTAINER_NAME_VAL}) now? [y/N]: " START_OE_CHOICE
+  if [[ "${START_OE_CHOICE:-n}" =~ ^[yYjJ]$ ]]; then
     run_compose_with_env "${PRINTER_DIR}/octoeverywhere.yml" "${PRINTER_ENV_FILE}" "octoeverywhere-${PRINTER_SLUG_VAL}"
+    START_OE="true"
     echo "OctoEverywhere (${OE_CONTAINER_NAME_VAL}) started."
   fi
 else
@@ -465,14 +467,21 @@ fi
 echo ""
 echo "Installation and setup complete. Central runtime: ${RUNTIME_DIR} | Printer folder: ${PRINTER_DIR}"
 
-# Show clean OctoEverywhere pairing link after container startup
-for _ in $(seq 1 15); do
-  link="$(docker logs "${OE_CONTAINER_NAME_VAL}" 2>&1 | grep -oE 'https://octoeverywhere\.com/[^[:space:]]+' | head -n 1 | tr -d '>')"
-  if [ -n "$link" ]; then
-    echo ""
-    echo "Pair OctoEverywhere in your browser: $link"
-    echo ""
-    break
-  fi
-  sleep 1
-done
+# Show the OctoEverywhere pairing link only when its container was started.
+if [ "${START_OE}" = "true" ]; then
+  for _ in $(seq 1 15); do
+    if docker info >/dev/null 2>&1; then
+      link="$(docker logs "${OE_CONTAINER_NAME_VAL}" 2>/dev/null | grep -oE 'https://octoeverywhere\.com/[^[:space:]]+' | head -n 1 | tr -d '>' || true)"
+    else
+      link="$(sudo docker logs "${OE_CONTAINER_NAME_VAL}" 2>/dev/null | grep -oE 'https://octoeverywhere\.com/[^[:space:]]+' | head -n 1 | tr -d '>' || true)"
+    fi
+
+    if [ -n "${link}" ]; then
+      echo ""
+      echo "Pair OctoEverywhere in your browser: ${link}"
+      echo ""
+      break
+    fi
+    sleep 1
+  done
+fi
